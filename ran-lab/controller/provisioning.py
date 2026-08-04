@@ -68,6 +68,9 @@ def render_ue_configs(template_path, out_dir, count):
         cfg = dict(template)
         cfg["supi"] = supi_for(i)
         cfg["useNamespace"] = True
+        # Namespace-mode TUNs are created in the root namespace before being
+        # moved; unique names avoid EBUSY races between concurrent UEs.
+        cfg["tunName"] = f"uesimtun{i}"
         path = out_dir / f"ue-{i:03d}.yaml"
         path.write_text(yaml.safe_dump(cfg, sort_keys=False))
         paths.append(path)
