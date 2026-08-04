@@ -124,6 +124,24 @@ static opt::OptionsDescription DefaultDesc(const std::string &subCommand, const 
     return {{}, {}, entry.descriptionText, {}, subCommand, {entry.usageText}, {}, entry.helpIfEmpty, true};
 }
 
+static opt::OptionsDescription DescForImpair(const std::string &subCommand, const CmdEntry &entry)
+{
+    std::string example1 = "--loss 20 --delay 100 --jitter 50";
+    std::string example2 = "--reset";
+
+    auto res = opt::OptionsDescription{
+        {},  {}, entry.descriptionText, {}, subCommand, {entry.usageText}, {example1, example2}, entry.helpIfEmpty,
+        true};
+
+    res.items.emplace_back(std::nullopt, "loss", "Packet loss probability in percent [0..100]", "value");
+    res.items.emplace_back(std::nullopt, "delay", "Fixed packet delay in milliseconds", "value");
+    res.items.emplace_back(std::nullopt, "jitter", "Random delay variation in milliseconds", "value");
+    res.items.emplace_back(std::nullopt, "duplicate", "Packet duplication probability in percent [0..100]", "value");
+    res.items.emplace_back('r', "reset", "Clear all channel impairments", std::nullopt);
+
+    return res;
+}
+
 static opt::OptionsDescription DescForPsEstablish(const std::string &subCommand, const CmdEntry &entry)
 {
     std::string example1 = "IPv4 --sst 1 --sd 1 --dnn internet";
@@ -152,6 +170,7 @@ static OrderedMap<std::string, CmdEntry> g_gnbCmdEntries = {
     {"ue-list", {"List all UEs associated with the gNB", "", DefaultDesc, false}},
     {"ue-count", {"Print the total number of UEs connected the this gNB", "", DefaultDesc, false}},
     {"ue-release", {"Request a UE context release for the given UE", "<ue-id>", DefaultDesc, false}},
+    {"impair", {"Show or set radio channel impairments", "[options]", DescForImpair, false}},
 };
 
 static OrderedMap<std::string, CmdEntry> g_ueCmdEntries = {
@@ -167,7 +186,53 @@ static OrderedMap<std::string, CmdEntry> g_ueCmdEntries = {
     {"ps-release-all", {"Trigger PDU session release procedures for all active sessions", "", DefaultDesc, false}},
     {"deregister",
      {"Perform a de-registration by the UE", "<normal|disable-5g|switch-off|remove-sim>", DefaultDesc, true}},
+    {"impair", {"Show or set radio channel impairments", "[options]", DescForImpair, false}},
 };
+
+static bool ParseImpairOptions(const opt::OptionsResult &options, std::string &error, std::optional<int> &loss,
+                               std::optional<int> &delay, std::optional<int> &jitter, std::optional<int> &duplicate)
+{
+    if (options.hasFlag('r', "reset"))
+    {
+        if (options.hasFlag(std::nullopt, "loss") || options.hasFlag(std::nullopt, "delay") ||
+            options.hasFlag(std::nullopt, "jitter") || options.hasFlag(std::nullopt, "duplicate"))
+        {
+            error = "--reset cannot be combined with other impairment options";
+            return false;
+        }
+        loss = delay = jitter = duplicate = 0;
+        return true;
+    }
+
+    auto readPercent = [&options, &error](const std::string &name, std::optional<int> &out) {
+        if (!options.hasFlag(std::nullopt, name))
+            return true;
+        int n = 0;
+        if (!utils::TryParseInt(options.getOption(std::nullopt, name), n) || n < 0 || n > 100)
+        {
+            error = "Invalid --" + name + " value, expected a percentage in [0..100]";
+            return false;
+        }
+        out = n;
+        return true;
+    };
+
+    auto readMs = [&options, &error](const std::string &name, std::optional<int> &out) {
+        if (!options.hasFlag(std::nullopt, name))
+            return true;
+        int n = 0;
+        if (!utils::TryParseInt(options.getOption(std::nullopt, name), n) || n < 0 || n > 60000)
+        {
+            error = "Invalid --" + name + " value, expected milliseconds in [0..60000]";
+            return false;
+        }
+        out = n;
+        return true;
+    };
+
+    return readPercent("loss", loss) && readMs("delay", delay) && readMs("jitter", jitter) &&
+           readPercent("duplicate", duplicate);
+}
 
 static std::unique_ptr<GnbCliCommand> GnbCliParseImpl(const std::string &subCmd, const opt::OptionsResult &options,
                                                       std::string &error)
@@ -214,6 +279,13 @@ static std::unique_ptr<GnbCliCommand> GnbCliParseImpl(const std::string &subCmd,
         cmd->ueId = utils::ParseInt(options.getPositional(0));
         if (cmd->ueId <= 0)
             CMD_ERR("Invalid UE ID")
+        return cmd;
+    }
+    else if (subCmd == "impair")
+    {
+        auto cmd = std::make_unique<GnbCliCommand>(GnbCliCommand::IMPAIR);
+        if (!ParseImpairOptions(options, error, cmd->chLoss, cmd->chDelay, cmd->chJitter, cmd->chDuplicate))
+            return nullptr;
         return cmd;
     }
 
@@ -330,6 +402,13 @@ static std::unique_ptr<UeCliCommand> UeCliParseImpl(const std::string &subCmd, c
     else if (subCmd == "coverage")
     {
         return std::make_unique<UeCliCommand>(UeCliCommand::COVERAGE);
+    }
+    else if (subCmd == "impair")
+    {
+        auto cmd = std::make_unique<UeCliCommand>(UeCliCommand::IMPAIR);
+        if (!ParseImpairOptions(options, error, cmd->chLoss, cmd->chDelay, cmd->chJitter, cmd->chDuplicate))
+            return nullptr;
+        return cmd;
     }
 
     return nullptr;

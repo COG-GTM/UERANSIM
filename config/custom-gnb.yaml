@@ -26,3 +26,10 @@ ignoreStreamIds: true
 # nr-geo, nr-othersat), the gNB attaches the NR-NTN TAI Information extension
 # to every UserLocationInformationNR it sends to the AMF. Defaults to "nr".
 cellAccessType: nr
+
+# Simulated radio channel impairments (optional)
+# channel:
+#   loss: 0        # packet loss percentage [0..100]
+#   delay: 0       # fixed packet delay in milliseconds
+#   jitter: 0      # random delay variation in milliseconds
+#   duplicate: 0   # packet duplication percentage [0..100]

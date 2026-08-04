@@ -10,6 +10,7 @@
 
 #include <array>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -29,6 +30,7 @@ struct GnbCliCommand
         UE_LIST,
         UE_COUNT,
         UE_RELEASE_REQ,
+        IMPAIR,
     } present;
 
     // AMF_INFO
@@ -36,6 +38,12 @@ struct GnbCliCommand
 
     // UE_RELEASE_REQ
     int ueId{};
+
+    // IMPAIR
+    std::optional<int> chLoss{};
+    std::optional<int> chDelay{};
+    std::optional<int> chJitter{};
+    std::optional<int> chDuplicate{};
 
     explicit GnbCliCommand(PR present) : present(present)
     {
@@ -56,6 +64,7 @@ struct UeCliCommand
         DE_REGISTER,
         RLS_STATE,
         COVERAGE,
+        IMPAIR,
     } present;
 
     // DE_REGISTER
@@ -69,6 +78,12 @@ struct UeCliCommand
     std::optional<SingleSlice> sNssai{};
     std::optional<std::string> apn{};
     bool isEmergency{};
+
+    // IMPAIR
+    std::optional<int> chLoss{};
+    std::optional<int> chDelay{};
+    std::optional<int> chJitter{};
+    std::optional<int> chDuplicate{};
 
     explicit UeCliCommand(PR present) : present(present)
     {

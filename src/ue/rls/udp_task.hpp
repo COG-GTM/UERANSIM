@@ -9,7 +9,10 @@
 #pragma once
 
 #include <cstdint>
+#include <map>
+#include <random>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 #include <lib/rls/rls_pdu.hpp>
@@ -42,6 +45,8 @@ class RlsUdpTask : public NtsTask
     int64_t m_lastLoop;
     Vector3 m_simPos;
     int m_cellIdCounter;
+    std::mt19937 m_rng;
+    std::multimap<int64_t, std::pair<InetAddress, OctetString>> m_delayQueue;
 
     friend class UeCmdHandler;
 
@@ -56,6 +61,9 @@ class RlsUdpTask : public NtsTask
 
   private:
     void sendRlsPdu(const InetAddress &addr, const rls::RlsMessage &msg);
+    void transmitStream(const InetAddress &addr, OctetString &&stream);
+    void drainDelayQueue(int64_t time);
+    int receiveTimeout(int64_t time) const;
     void receiveRlsPdu(const InetAddress &addr, std::unique_ptr<rls::RlsMessage> &&msg);
     void onSignalChangeOrLost(int cellId);
     void heartbeatCycle(uint64_t time, const Vector3 &simPos);

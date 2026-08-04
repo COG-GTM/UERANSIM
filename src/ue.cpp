@@ -139,6 +139,19 @@ static nr::ue::UeConfig *ReadConfigYaml()
         }
     }
 
+    if (yaml::HasField(config, "channel"))
+    {
+        auto channel = config["channel"];
+        if (yaml::HasField(channel, "loss"))
+            result->channel.lossPercent = yaml::GetInt32(channel, "loss", 0, 100);
+        if (yaml::HasField(channel, "delay"))
+            result->channel.delayMs = yaml::GetInt32(channel, "delay", 0, 60000);
+        if (yaml::HasField(channel, "jitter"))
+            result->channel.jitterMs = yaml::GetInt32(channel, "jitter", 0, 60000);
+        if (yaml::HasField(channel, "duplicate"))
+            result->channel.duplicatePercent = yaml::GetInt32(channel, "duplicate", 0, 100);
+    }
+
     result->key = OctetString::FromHex(yaml::GetString(config, "key", 32, 32));
     result->opC = OctetString::FromHex(yaml::GetString(config, "op", 32, 32));
     result->amf = OctetString::FromHex(yaml::GetString(config, "amf", 4, 4));

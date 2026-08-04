@@ -9,10 +9,14 @@
 #pragma once
 
 #include <cstdint>
+#include <map>
+#include <random>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 #include <gnb/types.hpp>
+#include <lib/rls/channel.hpp>
 #include <lib/rls/rls_pdu.hpp>
 #include <lib/udp/server.hpp>
 #include <utils/nts.hpp>
@@ -40,6 +44,9 @@ class RlsUdpTask : public NtsTask
     std::unordered_map<uint64_t, int> m_stiToUe;
     std::unordered_map<int, UeInfo> m_ueMap;
     int m_newIdCounter;
+    rls::ChannelParams m_channel;
+    std::mt19937 m_rng;
+    std::multimap<int64_t, std::pair<InetAddress, OctetString>> m_delayQueue;
 
   public:
     explicit RlsUdpTask(TaskBase *base, uint64_t sti, Vector3 phyLocation);
@@ -53,11 +60,19 @@ class RlsUdpTask : public NtsTask
   private:
     void receiveRlsPdu(const InetAddress &addr, std::unique_ptr<rls::RlsMessage> &&msg);
     void sendRlsPdu(const InetAddress &addr, const rls::RlsMessage &msg);
+    void transmitStream(const InetAddress &addr, OctetString &&stream);
+    void drainDelayQueue(int64_t time);
+    int receiveTimeout(int64_t time) const;
     void heartbeatCycle(int64_t time);
 
   public:
     void initialize(NtsTask *ctlTask);
     void send(int ueId, const rls::RlsMessage &msg);
+
+    rls::ChannelParams &channelParams()
+    {
+        return m_channel;
+    }
 };
 
 } // namespace nr::gnb

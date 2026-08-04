@@ -12,6 +12,7 @@
 
 #include <lib/app/monitor.hpp>
 #include <lib/asn/utils.hpp>
+#include <lib/rls/channel.hpp>
 #include <utils/common_types.hpp>
 #include <utils/logger.hpp>
 #include <utils/network.hpp>
@@ -332,6 +333,7 @@ struct GnbConfig
     std::optional<std::string> gtpAdvertiseIp{};
     bool ignoreStreamIds{};
     ECellAccessType cellAccessType{ECellAccessType::TerrestrialNr};
+    rls::ChannelConfig channel{};
 
     /* Assigned by program */
     std::string name{};

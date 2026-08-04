@@ -21,6 +21,7 @@
 #include <lib/app/monitor.hpp>
 #include <lib/app/ue_ctl.hpp>
 #include <lib/nas/nas.hpp>
+#include <lib/rls/channel.hpp>
 #include <utils/common_types.hpp>
 #include <utils/json.hpp>
 #include <utils/locked.hpp>
@@ -114,6 +115,7 @@ struct UeConfig
     std::optional<std::string> tunNetmask{};
     bool useNamespace{false};
     std::optional<std::string> nsNamePrefix{};
+    rls::ChannelConfig channel{};
 
     struct
     {
@@ -197,6 +199,7 @@ struct UeSharedContext
 struct RlsSharedContext
 {
     std::atomic<uint64_t> sti{};
+    rls::ChannelParams channel{};
 };
 
 struct TaskBase

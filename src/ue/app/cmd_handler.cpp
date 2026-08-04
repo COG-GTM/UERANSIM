@@ -267,6 +267,26 @@ void UeCmdHandler::handleCmdImpl(NmUeCliCommand &msg)
         sendResult(msg.address, json.dumpYaml());
         break;
     }
+    case app::UeCliCommand::IMPAIR: {
+        auto &channel = m_base->rlsTask->m_shCtx->channel;
+        if (msg.cmd->chLoss.has_value())
+            channel.lossPercent = *msg.cmd->chLoss;
+        if (msg.cmd->chDelay.has_value())
+            channel.delayMs = *msg.cmd->chDelay;
+        if (msg.cmd->chJitter.has_value())
+            channel.jitterMs = *msg.cmd->chJitter;
+        if (msg.cmd->chDuplicate.has_value())
+            channel.duplicatePercent = *msg.cmd->chDuplicate;
+
+        Json json = Json::Obj({
+            {"loss", std::to_string(channel.lossPercent.load()) + "%"},
+            {"delay", std::to_string(channel.delayMs.load()) + " ms"},
+            {"jitter", std::to_string(channel.jitterMs.load()) + " ms"},
+            {"duplicate", std::to_string(channel.duplicatePercent.load()) + "%"},
+        });
+        sendResult(msg.address, json.dumpYaml());
+        break;
+    }
     }
 }
 

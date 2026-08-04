@@ -8,6 +8,7 @@
 
 #include "udp_task.hpp"
 
+#include <algorithm>
 #include <cstdint>
 #include <cstring>
 #include <set>
@@ -28,11 +29,13 @@ namespace nr::ue
 
 RlsUdpTask::RlsUdpTask(TaskBase *base, RlsSharedContext *shCtx, const std::vector<std::string> &searchSpace)
     : m_server{}, m_ctlTask{}, m_shCtx{shCtx}, m_searchSpace{}, m_cells{}, m_cellIdToSti{}, m_lastLoop{},
-      m_cellIdCounter{}
+      m_cellIdCounter{}, m_rng{std::random_device{}()}, m_delayQueue{}
 {
     m_logger = base->logBase->makeUniqueLogger(base->config->getLoggerPrefix() + "rls-udp");
 
     m_server = new udp::UdpServer();
+
+    m_shCtx->channel.applyConfig(base->config->channel);
 
     for (auto &ip : searchSpace)
         m_searchSpace.emplace_back(ip, cons::RadioLinkPort);
@@ -53,10 +56,12 @@ void RlsUdpTask::onLoop()
         heartbeatCycle(current, m_simPos);
     }
 
+    drainDelayQueue(current);
+
     uint8_t buffer[BUFFER_SIZE];
     InetAddress peerAddress;
 
-    int size = m_server->Receive(buffer, BUFFER_SIZE, RECEIVE_TIMEOUT, peerAddress);
+    int size = m_server->Receive(buffer, BUFFER_SIZE, receiveTimeout(utils::CurrentTimeMillis()), peerAddress);
     if (size > 0)
     {
         auto rlsMsg = rls::DecodeRlsMessage(OctetView{buffer, static_cast<size_t>(size)});
@@ -77,7 +82,45 @@ void RlsUdpTask::sendRlsPdu(const InetAddress &addr, const rls::RlsMessage &msg)
     OctetString stream;
     rls::EncodeRlsMessage(msg, stream);
 
+    if (!m_shCtx->channel.isActive())
+    {
+        transmitStream(addr, std::move(stream));
+        return;
+    }
+
+    auto delays = rls::SimulateChannel(m_shCtx->channel, m_rng);
+
+    int64_t now = utils::CurrentTimeMillis();
+    for (size_t i = 0; i < delays.size(); i++)
+    {
+        auto copy = i + 1 < delays.size() ? stream.copy() : std::move(stream);
+        if (delays[i] <= 0)
+            transmitStream(addr, std::move(copy));
+        else
+            m_delayQueue.emplace(now + delays[i], std::make_pair(addr, std::move(copy)));
+    }
+}
+
+void RlsUdpTask::transmitStream(const InetAddress &addr, OctetString &&stream)
+{
     m_server->Send(addr, stream.data(), static_cast<size_t>(stream.length()));
+}
+
+void RlsUdpTask::drainDelayQueue(int64_t time)
+{
+    while (!m_delayQueue.empty() && m_delayQueue.begin()->first <= time)
+    {
+        auto node = m_delayQueue.extract(m_delayQueue.begin());
+        transmitStream(node.mapped().first, std::move(node.mapped().second));
+    }
+}
+
+int RlsUdpTask::receiveTimeout(int64_t time) const
+{
+    if (m_delayQueue.empty())
+        return RECEIVE_TIMEOUT;
+    auto delta = m_delayQueue.begin()->first - time;
+    return static_cast<int>(std::min<int64_t>(std::max<int64_t>(delta, 1), RECEIVE_TIMEOUT));
 }
 
 void RlsUdpTask::send(int cellId, const rls::RlsMessage &msg)
