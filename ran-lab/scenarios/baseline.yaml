@@ -1,0 +1,16 @@
+name: baseline
+ue:
+  count: 1
+  attach_stagger_ms: 0
+traffic:
+  duration_seconds: 20
+  parallel_streams: 1
+  target_mbps: null
+transport_impairment:
+  delay_ms: 0
+  jitter_ms: 0
+  loss_percent: 0
+timeouts:
+  core_ready_seconds: 20
+  gnb_ready_seconds: 10
+  ue_registration_seconds: 15

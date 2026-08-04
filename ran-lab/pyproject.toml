@@ -1,0 +1,13 @@
+[project]
+name = "ran-lab"
+version = "0.1.0"
+description = "Single-VM 5G SA test harness: Open5GS core + UERANSIM gNB/UE with an Optuna-driven experiment controller"
+requires-python = ">=3.10"
+dependencies = [
+    "optuna>=3.6",
+    "pyyaml>=6.0",
+    "pymongo>=4.6",
+]
+
+[tool.setuptools]
+packages = ["controller"]
