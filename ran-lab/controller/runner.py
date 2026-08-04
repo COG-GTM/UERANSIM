@@ -149,7 +149,13 @@ def run_experiment(scenario, results_root=RESULTS_DIR):
             result["ping"]["per_ue"].append(
                 {"ue": u["index"], **metrics.run_ping(u["ns"])})
         for u, client in clients:
-            stdout, _ = client.communicate(timeout=traffic["duration_seconds"] + 30)
+            try:
+                stdout, _ = client.communicate(
+                    timeout=traffic["duration_seconds"] + 30)
+            except subprocess.TimeoutExpired:
+                subprocess.run(["sudo", "kill", "-9", str(client.pid)],
+                               check=False, capture_output=True)
+                stdout = "TIMEOUT: iperf3 client did not complete"
             parsed = metrics.parse_iperf(stdout)
             result["traffic"]["per_ue"].append({"ue": u["index"], **{
                 k: v for k, v in parsed.items() if k != "raw"}})
@@ -171,6 +177,8 @@ def run_experiment(scenario, results_root=RESULTS_DIR):
         result["success"] = True
     except ExperimentError as e:
         result["error"] = str(e)
+    except Exception as e:  # noqa: BLE001 - runs must always produce a result
+        result["error"] = f"[unexpected] {type(e).__name__}: {e}"
     finally:
         # STOP PROCESSES
         processes.stop_processes(procs)
