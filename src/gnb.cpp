@@ -95,6 +95,19 @@ static nr::gnb::GnbConfig *ReadConfigYaml()
                                      "'. Valid values: nr, nr-leo, nr-meo, nr-geo, nr-othersat");
     }
 
+    if (yaml::HasField(config, "channel"))
+    {
+        auto channel = config["channel"];
+        if (yaml::HasField(channel, "loss"))
+            result->channel.lossPercent = yaml::GetInt32(channel, "loss", 0, 100);
+        if (yaml::HasField(channel, "delay"))
+            result->channel.delayMs = yaml::GetInt32(channel, "delay", 0, 60000);
+        if (yaml::HasField(channel, "jitter"))
+            result->channel.jitterMs = yaml::GetInt32(channel, "jitter", 0, 60000);
+        if (yaml::HasField(channel, "duplicate"))
+            result->channel.duplicatePercent = yaml::GetInt32(channel, "duplicate", 0, 100);
+    }
+
     return result;
 }
 
