@@ -118,7 +118,6 @@ void NasMm::handleActiveCellChange(const Tai &prevTai)
 {
     if (m_cmState == ECmState::CM_CONNECTED)
     {
-        // TODO
         m_logger->err("Serving cell change in CM-CONNECTED");
         return;
     }
@@ -204,13 +203,11 @@ void NasMm::handleActiveCellChange(const Tai &prevTai)
 
 void NasMm::handleRrcConnectionSetup()
 {
-    // TODO
     switchCmState(ECmState::CM_CONNECTED);
 }
 
 void NasMm::handleRrcConnectionRelease()
 {
-    // TODO
     switchCmState(ECmState::CM_IDLE);
 }
 
@@ -253,8 +250,6 @@ void NasMm::handleRrcEstablishmentFailure()
 
 void NasMm::handleRadioLinkFailure()
 {
-    // TODO
-
     if (m_cmState == ECmState::CM_CONNECTED)
     {
         m_logger->err("Radio link failure detected");
@@ -354,7 +349,7 @@ void NasMm::updateProvidedGuti(bool provide)
 
 void NasMm::handleRrcFallbackIndication()
 {
-    // TODO: RRC does not send this indication yet
+    // Note: RRC does not send this indication yet
 
     if (m_cmState == ECmState::CM_IDLE)
     {

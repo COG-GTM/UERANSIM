@@ -18,7 +18,8 @@
 namespace nas
 {
 
-// TODO: Periodun sonuna geldiğinde erişilmezse, (autoClearIfNecessary çağrılmazsa) delete yapılmaz backup çalışmaz
+// Note: expiry is lazy. If the list is not accessed after the clearing period ends, expired items are not
+// deleted and the backup is not refreshed until the next access (autoClearIfNecessary)
 
 /*
  * - Items are unique, if already exists, deletes the previous one

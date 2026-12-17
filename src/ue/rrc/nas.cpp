@@ -38,7 +38,7 @@ void UeRrcTask::deliverUplinkNas(uint32_t pduId, OctetString &&nasPdu)
     }
     else if (m_state == ERrcState::RRC_INACTIVE)
     {
-        // TODO
+        // Uplink NAS delivery in RRC_INACTIVE is not supported
         return;
     }
 

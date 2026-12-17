@@ -41,7 +41,6 @@ void UeRrcTask::onStart()
 
 void UeRrcTask::onQuit()
 {
-    // TODO
 }
 
 void UeRrcTask::onLoop()

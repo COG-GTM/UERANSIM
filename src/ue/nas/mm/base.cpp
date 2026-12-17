@@ -76,7 +76,6 @@ void NasMm::onStart(NasSm *sm, Usim *usim)
 
 void NasMm::onQuit()
 {
-    // TODO
 }
 
 void NasMm::triggerMmCycle()
@@ -102,7 +101,6 @@ void NasMm::performMmCycle()
                 switchMmState(EMmSubState::MM_DEREGISTERED_NO_SUPI);
             else if (isInNonAllowedArea())
             {
-                // TODO: check this later
                 switchMmState(EMmSubState::MM_REGISTERED_NON_ALLOWED_SERVICE);
             }
             else if (currentCell.category == ECellCategory::SUITABLE_CELL)
@@ -126,7 +124,6 @@ void NasMm::performMmCycle()
         {
             if (isInNonAllowedArea())
             {
-                // TODO: check this later
                 switchMmState(EMmSubState::MM_REGISTERED_NON_ALLOWED_SERVICE);
             }
             else if (cell.category == ECellCategory::SUITABLE_CELL)

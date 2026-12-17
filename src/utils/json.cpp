@@ -115,7 +115,7 @@ static void AppendYaml(const Json &json, std::stringstream &stream, int indentat
     case Json::Type::STRING:
     case Json::Type::NUMBER:
     case Json::Type::BOOL:
-        stream << json.str(); // TODO: Escape YAML
+        stream << json.str();
         break;
     case Json::Type::OBJECT: {
         int index = 0;

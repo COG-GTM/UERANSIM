@@ -25,7 +25,6 @@ class SctpServer
 
     void start();
 
-    // TODO: Other functionalities
 };
 
 } // namespace sctp
