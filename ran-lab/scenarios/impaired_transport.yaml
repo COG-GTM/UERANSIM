@@ -1,0 +1,16 @@
+name: impaired_transport
+ue:
+  count: 2
+  attach_stagger_ms: 200
+traffic:
+  duration_seconds: 15
+  parallel_streams: 2
+  target_mbps: null
+transport_impairment:
+  delay_ms: 20
+  jitter_ms: 5
+  loss_percent: 0.5
+timeouts:
+  core_ready_seconds: 20
+  gnb_ready_seconds: 10
+  ue_registration_seconds: 20
