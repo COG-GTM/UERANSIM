@@ -63,7 +63,7 @@ NgapUeContext *NgapTask::findUeByRanId(int64_t ranUeNgapId)
 {
     if (ranUeNgapId <= 0)
         return nullptr;
-    // TODO: optimize
+    // Linear search over UE contexts
     for (auto &ue : m_ueCtx)
         if (ue.second->ranUeNgapId == ranUeNgapId)
             return ue.second;
@@ -74,7 +74,7 @@ NgapUeContext *NgapTask::findUeByAmfId(int64_t amfUeNgapId)
 {
     if (amfUeNgapId <= 0)
         return nullptr;
-    // TODO: optimize
+    // Linear search over UE contexts
     for (auto &ue : m_ueCtx)
         if (ue.second->amfUeNgapId == amfUeNgapId)
             return ue.second;

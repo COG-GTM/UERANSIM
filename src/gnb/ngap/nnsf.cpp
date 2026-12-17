@@ -28,7 +28,7 @@ NgapAmfContext *NgapTask::selectAmf(int ueId, int32_t &requestedSliceType)
 
 NgapAmfContext *NgapTask::selectNewAmfForReAllocation(int ueId, int initiatedAmfId, int amfSetId)
 {
-    // TODO an arbitrary AMF is selected for now
+    // AMF re-allocation keeps the initiating AMF
     return findAmfContext(initiatedAmfId);
 }
 

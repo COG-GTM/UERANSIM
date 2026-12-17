@@ -44,7 +44,6 @@ void GnbRrcTask::receiveRrcSetupRequest(int ueId, const ASN_RRC_RRCSetupRequest 
     auto *ue = tryFindUe(ueId);
     if (ue)
     {
-        // TODO: handle this more properly
         m_logger->warn("Discarding RRC Setup Request, UE context already exists");
         return;
     }

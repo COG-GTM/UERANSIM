@@ -110,8 +110,6 @@ class TimerBase
     int64_t getNextWaitTime();
 };
 
-// TODO: Limit queue size?
-// todo: message priority, especially control plane messages should have more priorty in appTask etc
 class NtsTask
 {
   private:

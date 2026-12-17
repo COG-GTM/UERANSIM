@@ -100,7 +100,6 @@ EProcRc NasMm::sendDeregistration(EDeregCause deregCause)
 
     switchMmState(EMmSubState::MM_DEREGISTERED_INITIATED_PS);
 
-    // TODO: Bu ikisinin burada olması gerektiğinden emin değilim
     if (deregCause == EDeregCause::SWITCH_OFF)
     {
         onSwitchOff();
@@ -345,7 +344,7 @@ void NasMm::receiveDeregistrationRequest(const nas::DeRegistrationRequestUeTermi
 
     if (reRegistrationRequired)
     {
-        // TODO: Perform re-registration, but consider forceLocalReleaseNas
+        // Re-registration is not performed here. When it is, forceLocalReleaseNas must be honoured:
         //  if 'forceLocalReleaseNas' is true, local release nas before re-registration.
         //  See "5.5.1.2.7 g) De-registration procedure collision."
         //  The UE should also re-establish any previously established PDU sessions

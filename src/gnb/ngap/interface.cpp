@@ -143,9 +143,9 @@ void NgapTask::sendNgSetupRequest(int amfId)
 
     amf->state = EAmfState::WAITING_NG_SETUP;
 
-    // TODO: this procedure also re-initialises the NGAP UE-related contexts (if any)
-    //  and erases all related signalling connections in the two nodes like an NG Reset procedure would do.
-    //  More on 38.413 8.7.1.1
+    // Note: per 38.413 8.7.1.1 this procedure also re-initialises the NGAP UE-related contexts (if any)
+    //  and erases all related signalling connections in the two nodes like an NG Reset procedure would do;
+    //  that part is not supported.
 
     auto *globalGnbId = asn::New<ASN_NGAP_GlobalGNB_ID>();
     globalGnbId->gNB_ID.present = ASN_NGAP_GNB_ID_PR_gNB_ID;
@@ -327,7 +327,7 @@ void NgapTask::receiveAmfConfigurationUpdate(int amfId, ASN_NGAP_AMFConfiguratio
     if (ie && ie->AMF_TNLAssociationToUpdateList.list.count > 0)
         tnlModified = true;
 
-    // TODO: AMF TNL modification is not supported
+    // AMF TNL modification is not supported
     if (tnlModified)
     {
         m_logger->err("TNL modification is not supported, rejecting AMF configuration update");
@@ -397,7 +397,7 @@ void NgapTask::receiveOverloadStart(int amfId, ASN_NGAP_OverloadStart *msg)
     ie = asn::ngap::GetProtocolIe(msg, ASN_NGAP_ProtocolIE_ID_id_OverloadStartNSSAIList);
     if (ie)
     {
-        // TODO
+        // Per-slice overload (OverloadStartNSSAIList) is not supported
         /*asn::ForeachItem(ie->OverloadStartNSSAIList, [](auto &item) {
             item.sliceOverloadList;
         });*/
@@ -407,8 +407,6 @@ void NgapTask::receiveOverloadStart(int amfId, ASN_NGAP_OverloadStart *msg)
 void NgapTask::receiveOverloadStop(int amfId, ASN_NGAP_OverloadStop *msg)
 {
     m_logger->debug("AMF overload stop received");
-
-    // TODO
 }
 
 } // namespace nr::gnb

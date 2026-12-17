@@ -71,7 +71,6 @@ NetworkSlice NasMm::makeRequestedNssai(bool &isDefaultNssai) const
 
 void NasMm::handleNetworkSlicingSubscriptionChange()
 {
-    // TODO
 }
 
 } // namespace nr::ue

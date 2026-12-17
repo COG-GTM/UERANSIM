@@ -26,7 +26,6 @@ void NasSm::onStart(NasMm *mm)
 
 void NasSm::onQuit()
 {
-    // TODO
 }
 
 } // namespace nr::ue

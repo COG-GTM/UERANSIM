@@ -50,7 +50,7 @@ static bool EncodeExtensionHeader(const GtpExtHeader &header, OctetString &strea
     }
     else if (header.type == ExtHeaderType::NrRanContainerExtHeader)
     {
-        // TODO: See 38.425, NrRanContainerExtHeader not implemented yet
+        // NrRanContainerExtHeader (38.425) is not supported
         return false;
     }
 
@@ -129,7 +129,7 @@ static std::unique_ptr<NrRanContainerExtHeader> DecodeNrRanContainerExtHeader(in
     // obtain actual length in octets. (but not used)
     len = 4 * len - 2;
 
-    // TODO: See 38.425, NrRanContainerExtHeader not implemented yet
+    // NrRanContainerExtHeader (38.425) is not supported
     return nullptr;
 }
 

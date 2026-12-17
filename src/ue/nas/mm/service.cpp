@@ -114,7 +114,7 @@ EProcRc NasMm::sendServiceRequest(EServiceReqCause reqCause)
     }
     else if (reqCause == EServiceReqCause::CONNECTED_3GPP_NOTIFICATION_N3GPP)
     {
-        // TODO: This case not handled since the non-3gpp access is not supported
+        // This case is not handled since the non-3gpp access is not supported
         m_logger->err("Unhandled case in ServiceRequest");
     }
     else if (reqCause == EServiceReqCause::IDLE_UPLINK_SIGNAL_PENDING)
@@ -128,7 +128,7 @@ EProcRc NasMm::sendServiceRequest(EServiceReqCause reqCause)
 
         if (isInNonAllowedArea())
         {
-            // TODO: This case not handled since PS data off not supported
+            // This case is not handled since PS data off is not supported
             m_logger->err("Unhandled case in ServiceRequest");
         }
     }
@@ -147,12 +147,12 @@ EProcRc NasMm::sendServiceRequest(EServiceReqCause reqCause)
     }
     else if (reqCause == EServiceReqCause::NON_3GPP_AS_ESTABLISHED)
     {
-        // TODO: This case not handled since the non-3gpp access is not supported
+        // This case is not handled since the non-3gpp access is not supported
         m_logger->err("Unhandled case found in ServiceRequest");
     }
     else if (reqCause == EServiceReqCause::IDLE_3GPP_NOTIFICATION_N3GPP)
     {
-        // TODO: This case not handled since the non-3gpp access is not supported
+        // This case is not handled since the non-3gpp access is not supported
         m_logger->err("Unhandled case occurred in ServiceRequest");
     }
     else if (reqCause == EServiceReqCause::EMERGENCY_FALLBACK)
@@ -227,7 +227,7 @@ void NasMm::receiveServiceAccept(const nas::ServiceAccept &msg)
     }
     else
     {
-        // todo: emergency fallback
+        // Emergency fallback is not supported
     }
 
     // Handle PDU session status
@@ -243,7 +243,7 @@ void NasMm::receiveServiceAccept(const nas::ServiceAccept &msg)
     // Handle PDU session reactivation result
     if (msg.pduSessionReactivationResult.has_value())
     {
-        // todo: not handled since non-3gpp access is not supported
+        // Not handled since non-3gpp access is not supported
     }
 
     // Handle PDU session reactivation result error cause

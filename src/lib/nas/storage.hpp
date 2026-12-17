@@ -18,7 +18,7 @@
 namespace nas
 {
 
-// TODO: Periodun sonuna geldiğinde erişilmezse, (autoClearIfNecessary çağrılmazsa) delete yapılmaz backup çalışmaz
+// Note: expired items are only deleted (and the backup only runs) when autoClearIfNecessary is called
 
 /*
  * - Items are unique, if already exists, deletes the previous one
