@@ -30,7 +30,10 @@ jobs:
 
       - name: Generate compile_commands.json for C/C++ analysis
         if: env.SONAR_TOKEN != '' && env.SONAR_HOST_URL != ''
-        run: cmake -S . -B sonar-build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libsctp-dev
+          cmake -S . -B sonar-build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
 
       - name: SonarQube Scan
         if: env.SONAR_TOKEN != '' && env.SONAR_HOST_URL != ''
